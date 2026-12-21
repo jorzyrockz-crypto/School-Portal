@@ -1,0 +1,82 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() { return request.auth != null; }
+    function sameSchool(schoolId) {
+      return signedIn() && request.auth.token.schoolId == schoolId;
+    }
+    function head(schoolId) {
+      return sameSchool(schoolId) && request.auth.token.role == 'school_head';
+    }
+    function staff(schoolId) {
+      return sameSchool(schoolId)
+        && request.auth.token.role in ['school_head','finance_ao','teacher'];
+    }
+    function validUpload(maxBytes, contentTypes) {
+      return request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= maxBytes
+        && request.resource.contentType.matches(contentTypes);
+    }
+
+    match /schools/{schoolId}/branding/{fileName} {
+      allow read: if true;
+      allow create, update: if head(schoolId)
+        && validUpload(5 * 1024 * 1024, 'image/(jpeg|png|webp)');
+      allow delete: if head(schoolId);
+    }
+
+    // Until guardian-to-learner storage access is backed by a verified lookup,
+    // sensitive learner files are staff-only.
+    match /schools/{schoolId}/learner-documents/{learnerId}/{fileName} {
+      allow read: if staff(schoolId);
+      allow create, update: if staff(schoolId)
+        && validUpload(10 * 1024 * 1024, '(application/pdf|image/(jpeg|png))');
+      allow delete: if head(schoolId);
+    }
+
+    match /schools/{schoolId}/payment-proofs/{uid}/{fileName} {
+      allow read: if sameSchool(schoolId)
+        && (request.auth.uid == uid
+          || request.auth.token.role in ['school_head','finance_ao']);
+      allow create, update: if sameSchool(schoolId)
+        && (request.auth.uid == uid
+          || request.auth.token.role in ['school_head','finance_ao'])
+        && validUpload(10 * 1024 * 1024, '(application/pdf|image/(jpeg|png))');
+      allow delete: if sameSchool(schoolId)
+        && request.auth.token.role in ['school_head','finance_ao'];
+    }
+
+    match /schools/{schoolId}/finance-qr/{fileName} {
+      allow read: if sameSchool(schoolId);
+      allow create, update: if sameSchool(schoolId)
+        && request.auth.token.role in ['school_head','finance_ao']
+        && validUpload(3 * 1024 * 1024, 'image/(jpeg|png|webp)');
+      allow delete: if head(schoolId);
+    }
+
+    match /schools/{schoolId}/finance-claims/{uid}/{fileName} {
+      allow read: if sameSchool(schoolId) && (request.auth.uid == uid
+        || request.auth.token.role in ['school_head','finance_ao']);
+      allow create: if sameSchool(schoolId) && request.auth.uid == uid
+        && validUpload(5 * 1024 * 1024, 'image/(jpeg|png|webp)');
+      allow update, delete: if false;
+    }
+
+    match /schools/{schoolId}/documents/{documentId}/photos/{fileName} {
+      allow read: if staff(schoolId);
+      allow create, update: if staff(schoolId)
+        && validUpload(5 * 1024 * 1024, 'image/(jpeg|png|webp)');
+      allow delete: if head(schoolId);
+    }
+
+    match /schools/{schoolId}/documents/{fileName} {
+      allow read: if staff(schoolId);
+      allow create, update: if staff(schoolId)
+        && validUpload(10 * 1024 * 1024, '(application/pdf|image/(jpeg|png))');
+      allow delete: if head(schoolId);
+    }
+
+    match /{path=**} { allow read, write: if false; }
+  }
+}

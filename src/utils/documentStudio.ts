@@ -1,0 +1,4 @@
+export interface SchoolBranding{name:string;schoolId:string;district?:string;division?:string;address?:string;logoUrl?:string;head?:string}
+export function documentBranding(school:SchoolBranding){return {schoolName:school.name,schoolId:school.schoolId,district:school.district||'',division:school.division||'',address:school.address||'',logoUrl:school.logoUrl||'',signatory:school.head||'School Head / OIC'}}
+export const NARRATIVE_PAGES=['Formal Cover Page','Activity Overview, Rationale, Objectives & Key Data','Narrative Highlights, Accomplishments & Challenges','Photo Documentation & Signatories'] as const;
+export function narrativePrintPages<T extends {title?:string}>(draft:T){return NARRATIVE_PAGES.map((heading,index)=>({page:index+1,heading,title:draft.title||'School Activity',pageBreakAfter:index<NARRATIVE_PAGES.length-1}))}
