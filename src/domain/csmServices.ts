@@ -1,0 +1,5 @@
+export interface CsmService{id:string;name:string;category:'Internal'|'External';active:boolean}
+export const DEFAULT_CSM_SERVICES:CsmService[]=[
+ ...['ICT support request','Records / document processing','Internal administrative support','Facilities and maintenance request','Personnel support service'].map((name,i)=>({id:`internal-${i+1}`,name,category:'Internal' as const,active:true})),
+ ...['Enrollment and admission','Learner transfer','Issuance of school records','Certification / authentication of records','School assistance and referral','Receiving and processing complaints','Request for learner information','Guidance and counseling referral','School facilities use','Learner assessment service','School health and nutrition service','Special education support','Alternative learning system inquiry','Scholarship / learner assistance referral','Parent conference request','Student organization support','School event participation','Lost and found service','Other school front-line service'].map((name,i)=>({id:`external-${i+1}`,name,category:'External' as const,active:true}))
+];

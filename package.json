@@ -1,0 +1,30 @@
+{
+  "name": "schooldesk-deped-portal",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 5173",
+    "test": "vitest run",
+    "test:rules": "npx firebase-tools emulators:exec --only firestore --project demo-schooldesk \"vitest run tests/firestore.rules.test.ts\"",
+    "test:unit": "vitest run tests/domain.test.ts"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4",
+    "firebase": "^12.19.0",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "happy-dom": "^21.0.4",
+    "typescript": "^7.1.2",
+    "vite": "^6.0.7",
+    "vitest": "^5.1.2"
+  }
+}

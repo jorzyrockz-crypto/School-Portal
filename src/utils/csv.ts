@@ -1,0 +1,2 @@
+export function csvCell(value:unknown){return `"${String(value??'').replaceAll('"','""')}"`}
+export function csvDocument(headers:unknown[],rows:unknown[][]){return `\uFEFF${[headers,...rows].map(row=>row.map(csvCell).join(',')).join('\r\n')}`}
