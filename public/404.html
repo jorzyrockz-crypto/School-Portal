@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Redirecting · SchoolDesk</title>
+    <script>
+      (function () {
+        var base = '/School-Portal';
+        var path = window.location.pathname;
+        var route = path.indexOf(base) === 0 ? path.slice(base.length) : path;
+        route = (route || '/') + window.location.search + window.location.hash;
+        window.location.replace(base + '/?route=' + encodeURIComponent(route));
+      })();
+    </script>
+  </head>
+  <body><p>Opening SchoolDesk…</p></body>
+</html>
